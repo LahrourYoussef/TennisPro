@@ -1,0 +1,5 @@
+Ce que tu dois faire
+Lancer le serveur depuis la racine du projet:
+python3 server.py
+Ouvrir le site via:
+http://127.0.0.1:8000/match.html

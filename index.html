@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TennisPro — Apprends. Joue. Progresse.</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---- HOME SPECIFIC ---- */
+.features {
+  padding: 7rem 0;
+  background: var(--white);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5px;
+  background: var(--border);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  margin-top: 4rem;
+}
+
+.feat-card {
+  background: var(--white);
+  padding: 2.5rem;
+  position:relative;
+  transition: background 0.3s;
+}
+.feat-card:hover { background: var(--cream); }
+
+.feat-number {
+  font-family:'Anton', sans-serif;
+  font-size: 5rem; line-height:1;
+  color: var(--clay-pale);
+  letter-spacing:0.04em;
+  margin-bottom: 1.25rem;
+  transition: color 0.3s;
+}
+.feat-card:hover .feat-number { color: rgba(200,83,26,0.15); }
+
+.feat-icon {
+  width:48px; height:48px;
+  background: var(--clay);
+  border-radius: var(--r-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem;
+  margin-bottom:1.25rem;
+  transition: transform 0.3s;
+}
+.feat-card:hover .feat-icon { transform: rotate(-8deg) scale(1.05); }
+
+.feat-title {
+  font-family:'Anton', sans-serif;
+  font-size:1.35rem; letter-spacing:0.04em;
+  margin-bottom:0.6rem;
+}
+
+.feat-desc {
+  color:var(--ink-soft); font-size:0.88rem;
+  line-height:1.65;
+}
+
+.feat-link {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  color:var(--clay); font-size:0.78rem;
+  font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+  text-decoration:none; margin-top:1.5rem;
+  transition: gap 0.2s;
+}
+.feat-link:hover { gap:0.9rem; }
+.feat-link svg { width:14px; height:14px; }
+
+/* ---- LEVELS PREVIEW ---- */
+.levels-section {
+  padding: 5rem 0 7rem;
+  background: var(--ink);
+  position:relative; overflow:hidden;
+}
+.levels-section::before {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(200,83,26,0.5), transparent);
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+
+.level-card {
+  border-radius: var(--r-lg);
+  padding: 2rem;
+  border: 1px solid rgba(248,245,240,0.08);
+  position:relative; overflow:hidden;
+  text-decoration:none;
+  transition: border-color 0.3s, transform 0.3s;
+  display:block;
+}
+.level-card:hover { border-color: rgba(200,83,26,0.5); transform: translateY(-6px); }
+
+.level-card.debutant { background: rgba(200,83,26,0.07); }
+.level-card.intermediaire { background: rgba(201,145,42,0.07); }
+.level-card.avance { background: rgba(61,117,34,0.07); }
+
+.level-card::after {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  border-radius:var(--r-sm) var(--r-sm) 0 0;
+}
+.level-card.debutant::after { background: var(--clay); }
+.level-card.intermediaire::after { background: var(--gold); }
+.level-card.avance::after { background: var(--grass); }
+
+.level-badge {
+  display:inline-block;
+  font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase;
+  padding:0.3rem 0.8rem; border-radius:var(--r-full);
+  font-weight:700; margin-bottom:1.25rem;
+}
+.debutant .level-badge { background:rgba(200,83,26,0.2); color:var(--clay-light); }
+.intermediaire .level-badge { background:rgba(201,145,42,0.2); color:var(--gold-light); }
+.avance .level-badge { background:rgba(61,117,34,0.2); color:#7cc845; }
+
+.level-title {
+  font-family:'Anton', sans-serif;
+  font-size:1.6rem; color:var(--white);
+  letter-spacing:0.03em; margin-bottom:0.6rem;
+}
+
+.level-desc {
+  color:rgba(248,245,240,0.5); font-size:0.85rem;
+  line-height:1.6; margin-bottom:1.5rem;
+}
+
+.level-count {
+  font-family:'Anton', sans-serif;
+  font-size:2.5rem; color:rgba(248,245,240,0.12);
+  letter-spacing:0.05em;
+}
+
+.level-arrow {
+  position:absolute; bottom:1.5rem; right:1.5rem;
+  width:36px; height:36px; border-radius:50%;
+  border: 1px solid rgba(248,245,240,0.2);
+  display:flex; align-items:center; justify-content:center;
+  color: rgba(248,245,240,0.5);
+  font-size:0.9rem;
+  transition: all 0.2s;
+}
+.level-card:hover .level-arrow {
+  background:var(--clay); border-color:var(--clay); color:var(--white);
+  transform:rotate(45deg);
+}
+
+/* ---- CTA BAND ---- */
+.cta-band {
+  padding: 6rem 0;
+  background: var(--cream);
+  text-align:center;
+}
+.cta-band h2 {
+  font-family:'Anton', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  letter-spacing:0.02em; margin-bottom:0.5rem;
+}
+.cta-band h2 em {
+  font-family:'Instrument Serif', serif;
+  font-style:italic; color:var(--clay);
+}
+.cta-band p {
+  color:var(--ink-soft); font-size:1rem;
+  max-width:400px; margin:0 auto 2.5rem; line-height:1.6;
+}
+.cta-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.btn-ink {
+  background:var(--ink); color:var(--white);
+  box-shadow: 0 4px 24px rgba(20,16,8,0.25);
+}
+.btn-ink:hover { background: var(--ink-mid); }
+
+@media (max-width:768px) {
+  .features-grid { grid-template-columns:1fr; }
+  .levels-grid { grid-template-columns:1fr; }
+  .cta-btns { flex-direction:column; align-items:center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo"><span class="ball"></span>TennisPro</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Accueil</a>
+    <a href="exercices.html">Exercices</a>
+    <a href="match.html">Match</a>
+    <a href="compte.html">Compte</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-court"></div>
+  <div class="hero-court-lines">
+    <div class="net-line line-h line-v"></div>
+    <div class="line-baseline-l line-h line-v"></div>
+    <div class="line-baseline-r line-h line-v"></div>
+    <div class="line-top line-h"></div>
+    <div class="line-bottom line-h"></div>
+    <div class="line-service-l line-h"></div>
+    <div class="line-service-r line-h"></div>
+    <div class="line-service-bl line-h"></div>
+    <div class="line-service-br line-h"></div>
+    <div class="line-center-l line-v"></div>
+  </div>
+  <div class="hero-ball"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-line"></div>
+      <span>Ton coach de poche</span>
+    </div>
+    <h1>Apprends<br>le <em>tennis</em><br>ensemble.</h1>
+    <p class="hero-desc">Des exercices classés par niveau, un compteur de score de match — tout ce qu'il faut pour progresser avec ton frère.</p>
+    <div class="hero-ctas">
+      <a href="exercices.html" class="btn btn-clay">
+        Voir les exercices
+        <span class="btn-arrow">↗</span>
+      </a>
+      <a href="match.html" class="btn btn-ghost">
+        Jouer un match
+        <span class="btn-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num">15<span>+</span></span>
+      <span class="stat-label">Exercices</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Niveaux</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">0<span>–40</span></span>
+      <span class="stat-label">Score en live</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Matchs possibles</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="container">
+    <div class="section-meta" data-reveal>
+      <div class="section-tag">Pourquoi TennisPro</div>
+      <h2 class="section-title">Conçu pour<br><em>progresser vite</em></h2>
+      <p class="section-sub">Simple, clair, pensé pour deux joueurs qui commencent ensemble.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card" data-reveal data-reveal-delay="1">
+        <div class="feat-number">01</div>
+        <div class="feat-icon">🎯</div>
+        <div class="feat-title">Exercices ciblés</div>
+        <p class="feat-desc">15 exercices classés du débutant à l'avancé. Chaque fiche donne les étapes précises et un conseil clé.</p>
+        <a href="exercices.html" class="feat-link">Voir les exercices <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="feat-card" data-reveal data-reveal-delay="2">
+        <div class="feat-number">02</div>
+        <div class="feat-icon">🏆</div>
+        <div class="feat-title">Score de match</div>
+        <p class="feat-desc">Compteur complet : points, jeux, sets. Deuce, avantage, tie-break — tout est géré automatiquement.</p>
+        <a href="match.html" class="feat-link">Jouer un match <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="feat-card" data-reveal data-reveal-delay="3">
+        <div class="feat-number">03</div>
+        <div class="feat-icon">📱</div>
+        <div class="feat-title">Utilisable partout</div>
+        <p class="feat-desc">Site léger, rapide, qui fonctionne sur téléphone. Emporte-le sur le court sans connexion.</p>
+        <a href="exercices.html" class="feat-link">Commencer <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="levels-section">
+  <div class="container">
+    <div class="section-meta" data-reveal>
+      <div class="section-tag" style="color:var(--clay-light)">--section-tag::before{background:var(--clay-light)}Les niveaux</div>
+      <h2 class="section-title" style="color:var(--white)">Choisis ton<br><em>niveau</em></h2>
+    </div>
+
+    <div class="levels-grid">
+      <a href="exercices.html?level=debutant" class="level-card debutant" data-reveal data-reveal-delay="1">
+        <span class="level-badge">Débutant</span>
+        <div class="level-title">Les bases</div>
+        <p class="level-desc">Tu tiens une raquette pour la première fois ? On commence par le commencement : lancer, tenir, frapper.</p>
+        <div class="level-count">05</div>
+        <div class="level-arrow">↗</div>
+      </a>
+      <a href="exercices.html?level=intermediaire" class="level-card intermediaire" data-reveal data-reveal-delay="2">
+        <span class="level-badge">Intermédiaire</span>
+        <div class="level-title">On monte</div>
+        <p class="level-desc">Tu sais tenir les échanges ? Travaille ta précision, ta puissance et ta lecture du jeu.</p>
+        <div class="level-count">05</div>
+        <div class="level-arrow">↗</div>
+      </a>
+      <a href="exercices.html?level=avance" class="level-card avance" data-reveal data-reveal-delay="3">
+        <span class="level-badge">Avancé</span>
+        <div class="level-title">Le niveau +</div>
+        <p class="level-desc">Kick service, inside-out, jeu sous pression mentale — pour ceux qui veulent vraiment dominer.</p>
+        <div class="level-count">05</div>
+        <div class="level-arrow">↗</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="container">
+    <div data-reveal>
+      <h2>Prêts à jouer<br><em>votre premier match ?</em></h2>
+      <p>Le tableau de score s'occupe de tout. Vous vous occupez du tennis.</p>
+      <div class="cta-btns">
+        <a href="match.html" class="btn btn-clay">Lancer le match <span class="btn-arrow">↗</span></a>
+        <a href="exercices.html" class="btn btn-ink">S'entraîner d'abord <span class="btn-arrow">↗</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="index.html" class="footer-logo">Tennis<span>Pro</span></a>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="match.html">Match</a>
+      <a href="compte.html">Compte</a>
+    </div>
+  </div>
+  <p class="footer-copy">TennisPro — fait avec ♥ pour apprendre le tennis en famille</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

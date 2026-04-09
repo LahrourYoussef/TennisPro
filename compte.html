@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compte — TennisPro</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.account-page {
+  min-height: 100vh;
+  background: var(--ink);
+  padding-top: 6rem;
+}
+.account-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+.page-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--clay-light);
+}
+.page-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+  color: var(--white);
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  margin: 0.45rem 0 0.9rem;
+}
+.page-sub {
+  color: rgba(248,245,240,0.55);
+  max-width: 520px;
+  line-height: 1.6;
+}
+.card {
+  margin-top: 1.2rem;
+  padding: 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(248,245,240,0.12);
+  background: rgba(248,245,240,0.04);
+}
+.card-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(248,245,240,0.55);
+  margin-bottom: 0.8rem;
+}
+.row { display:flex; gap:0.6rem; flex-wrap:wrap; }
+.inp {
+  flex: 1;
+  min-width: 140px;
+  border-radius: 99rem;
+  border: 1px solid rgba(248,245,240,0.2);
+  background: rgba(248,245,240,0.04);
+  color: var(--white);
+  padding: 0.55rem 0.8rem;
+}
+.inp.err {
+  border-color: rgba(200,83,26,0.9);
+}
+.btn {
+  padding: 0.55rem 0.95rem;
+  border-radius: 99rem;
+  border: 1px solid rgba(248,245,240,0.22);
+  background: transparent;
+  color: rgba(248,245,240,0.8);
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-decoration:none;
+}
+.btn:hover { color: var(--white); border-color: rgba(248,245,240,0.45); }
+.meta {
+  margin-top: 0.7rem;
+  color: rgba(248,245,240,0.5);
+  font-size: 0.84rem;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: 0.7rem;
+}
+.stat {
+  padding: 0.9rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(248,245,240,0.1);
+  background: rgba(248,245,240,0.03);
+}
+.stat-value {
+  font-family:'Anton', sans-serif;
+  color: var(--white);
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.stat-label {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  color: rgba(248,245,240,0.45);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.history-list {
+  display:flex;
+  flex-direction:column;
+  gap:0.45rem;
+  max-height: 320px;
+  overflow:auto;
+}
+.entry {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.7rem;
+  background: rgba(248,245,240,0.035);
+  border: 1px solid rgba(248,245,240,0.08);
+  color: rgba(248,245,240,0.72);
+  font-size: 0.84rem;
+}
+.entry small {
+  display:block;
+  color: rgba(248,245,240,0.4);
+  margin-top: 0.2rem;
+}
+.danger {
+  border-color: rgba(200,83,26,0.5);
+  color: #ffc9b0;
+}
+.danger:hover {
+  border-color: rgba(200,83,26,0.95);
+  color: #fff0e8;
+}
+.mode-switch {
+  display:flex;
+  gap:0.45rem;
+  margin-bottom:0.75rem;
+}
+.mode-btn {
+  border-radius:99rem;
+  border:1px solid rgba(248,245,240,0.22);
+  background:transparent;
+  color:rgba(248,245,240,0.75);
+  padding:0.45rem 0.85rem;
+  font-size:0.7rem;
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+}
+.mode-btn.active {
+  background:rgba(200,83,26,0.2);
+  border-color:rgba(200,83,26,0.65);
+  color:#ffd9c9;
+}
+.hint {
+  margin-top:0.55rem;
+  font-size:0.78rem;
+  color:rgba(248,245,240,0.45);
+}
+.hint.err {
+  color:#ffb49a;
+}
+.checklist {
+  margin-top:0.55rem;
+  display:grid;
+  grid-template-columns:1fr;
+  gap:0.25rem;
+}
+.checkline {
+  font-size:0.75rem;
+  color:rgba(248,245,240,0.45);
+}
+.checkline.ok {
+  color:#b8f4c2;
+}
+.filter-row {
+  display:flex;
+  gap:0.5rem;
+  flex-wrap:wrap;
+  margin-bottom:0.75rem;
+}
+.sel {
+  border-radius:99rem;
+  border:1px solid rgba(248,245,240,0.2);
+  background:rgba(248,245,240,0.05);
+  color:var(--white);
+  padding:0.45rem 0.75rem;
+  font-size:0.78rem;
+}
+@media (max-width: 760px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<nav id="navbar">
+  <a href="index.html" class="nav-logo"><span class="ball"></span>TennisPro</a>
+  <div class="nav-links">
+    <a href="index.html">Accueil</a>
+    <a href="exercices.html">Exercices</a>
+    <a href="match.html">Match</a>
+    <a href="compte.html" class="active">Compte</a>
+  </div>
+</nav>
+
+<main class="account-page">
+  <div class="account-wrap">
+    <div class="page-label">Espace joueur</div>
+    <h1 class="page-title">Ton compte<br><em style="font-family:'Instrument Serif', serif; font-style:italic; color:var(--clay);">TennisPro</em></h1>
+    <p class="page-sub">Connecte-toi, lance des matchs, et suis ton historique avec les scores automatiquement sauvegardés.</p>
+
+    <section class="card">
+      <div class="card-title">Authentification</div>
+      <div class="mode-switch">
+        <button id="mode-register" class="mode-btn active" onclick="setAuthMode('register')">Inscription</button>
+        <button id="mode-login" class="mode-btn" onclick="setAuthMode('login')">Connexion</button>
+      </div>
+      <div class="row">
+        <input id="username" class="inp" placeholder="username" maxlength="24" />
+        <input id="displayName" class="inp" placeholder="nom affiché (inscription)" maxlength="20" />
+        <input id="password" class="inp" type="password" placeholder="mot de passe" maxlength="72" />
+        <input id="passwordConfirm" class="inp" type="password" placeholder="confirmer le mot de passe" maxlength="72" />
+      </div>
+      <div class="checklist" id="register-checks">
+        <div class="checkline" id="c-user">- Username: au moins 3 caractères</div>
+        <div class="checkline" id="c-display">- Nom affiché: au moins 2 caractères</div>
+        <div class="checkline" id="c-pass">- Mot de passe: au moins 8 caractères</div>
+        <div class="checkline" id="c-confirm">- Confirmation identique</div>
+      </div>
+      <div class="hint" id="auth-help">Crée un compte pour sauvegarder tes matchs et voir tes stats.</div>
+      <div class="row" style="margin-top:0.6rem;">
+        <button class="btn" id="auth-main-btn" onclick="submitAuth()">Créer mon compte</button>
+        <button class="btn" onclick="logoutAccount()">Déconnexion</button>
+        <button class="btn danger" onclick="deleteAccount()">Supprimer mon compte</button>
+        <a class="btn" href="match.html">Aller au match</a>
+      </div>
+      <div class="meta" id="auth-meta">Non connecté</div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Statistiques</div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-value" id="st-total">0</div><div class="stat-label">Matchs</div></div>
+        <div class="stat"><div class="stat-value" id="st-win">0</div><div class="stat-label">Victoires</div></div>
+        <div class="stat"><div class="stat-value" id="st-loss">0</div><div class="stat-label">Défaites</div></div>
+        <div class="stat"><div class="stat-value" id="st-rate">0%</div><div class="stat-label">Winrate</div></div>
+      </div>
+      <div class="meta" id="last-opponent">Dernier adversaire: —</div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Historique des matchs</div>
+      <div class="filter-row">
+        <select class="sel" id="filter-date" onchange="applyFilters()">
+          <option value="all">Toutes les dates</option>
+          <option value="7">7 derniers jours</option>
+          <option value="30">30 derniers jours</option>
+          <option value="365">12 derniers mois</option>
+        </select>
+        <input class="inp" id="filter-opponent" placeholder="Filtrer par adversaire" oninput="applyFilters()" />
+      </div>
+      <div class="history-list" id="history">
+        <div class="entry">Connecte-toi pour afficher l'historique.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a href="index.html" class="footer-logo">Tennis<span>Pro</span></a>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="match.html">Match</a>
+      <a href="compte.html">Compte</a>
+    </div>
+  </div>
+  <p class="footer-copy">TennisPro — fait avec ♥ pour apprendre le tennis en famille</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let currentUser = null;
+let allMatches = [];
+let authMode = 'register';
+
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers:{} };
+  if(body){
+    opts.headers['Content-Type']='application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Erreur API');
+  return data;
+}
+
+function setAuthMeta(msg) {
+  document.getElementById('auth-meta').textContent = msg;
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === 'register';
+  document.getElementById('mode-register').classList.toggle('active', isRegister);
+  document.getElementById('mode-login').classList.toggle('active', !isRegister);
+  document.getElementById('displayName').style.display = isRegister ? '' : 'none';
+  document.getElementById('passwordConfirm').style.display = isRegister ? '' : 'none';
+  document.getElementById('register-checks').style.display = isRegister ? '' : 'none';
+  document.getElementById('auth-main-btn').textContent = isRegister ? 'Créer mon compte' : 'Me connecter';
+  document.getElementById('auth-help').textContent = isRegister
+    ? 'Crée un compte pour sauvegarder tes matchs et voir tes stats.'
+    : 'Connecte-toi avec ton username et ton mot de passe.';
+  clearFieldErrors();
+  validateRegisterFields();
+}
+
+function clearFieldErrors() {
+  ['username','displayName','password','passwordConfirm'].forEach(id => {
+    document.getElementById(id).classList.remove('err');
+  });
+  document.getElementById('auth-help').classList.remove('err');
+}
+
+function setFieldError(id, msg) {
+  document.getElementById(id).classList.add('err');
+  const help = document.getElementById('auth-help');
+  help.textContent = msg;
+  help.classList.add('err');
+}
+
+function updateCheck(id, ok) {
+  const el = document.getElementById(id);
+  el.classList.toggle('ok', ok);
+}
+
+function validateRegisterFields() {
+  const username = document.getElementById('username').value.trim();
+  const displayName = document.getElementById('displayName').value.trim();
+  const password = document.getElementById('password').value;
+  const passwordConfirm = document.getElementById('passwordConfirm').value;
+  updateCheck('c-user', username.length >= 3);
+  updateCheck('c-display', displayName.length >= 2);
+  updateCheck('c-pass', password.length >= 8);
+  updateCheck('c-confirm', password.length > 0 && password === passwordConfirm);
+}
+
+function renderStats(matches) {
+  const total = matches.length;
+  let wins = 0;
+  let losses = 0;
+  let lastOpponent = '—';
+  if(currentUser && total) {
+    matches.forEach(m => {
+      const isP1 = m.player1Name === currentUser.displayName;
+      const opp = isP1 ? m.player2Name : m.player1Name;
+      if(!lastOpponent) lastOpponent = opp;
+      if(m.winnerName === currentUser.displayName) wins++;
+      else losses++;
+    });
+    const first = matches[0];
+    lastOpponent = first.player1Name === currentUser.displayName ? first.player2Name : first.player1Name;
+  }
+  const rate = total ? Math.round((wins/total)*100) : 0;
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-win').textContent = wins;
+  document.getElementById('st-loss').textContent = losses;
+  document.getElementById('st-rate').textContent = rate + '%';
+  document.getElementById('last-opponent').textContent = 'Dernier adversaire: ' + lastOpponent;
+}
+
+function renderHistory(matches) {
+  const wrap = document.getElementById('history');
+  if(!matches.length) {
+    wrap.innerHTML = '<div class="entry">Aucun match enregistré.</div>';
+    return;
+  }
+  wrap.innerHTML = matches.map(m => {
+    const stamp = new Date(m.createdAt).toLocaleString('fr-FR');
+    return '<div class="entry"><strong>'+m.player1Name+' vs '+m.player2Name+'</strong> — '+m.winnerName+' gagne ('+m.finalGames+')<small>'+stamp+'</small></div>';
+  }).join('');
+}
+
+function applyFilters() {
+  const days = document.getElementById('filter-date').value;
+  const opponentQ = document.getElementById('filter-opponent').value.trim().toLowerCase();
+  const now = Date.now();
+
+  const filtered = allMatches.filter(m => {
+    if (days !== 'all') {
+      const maxAge = Number(days) * 24 * 60 * 60 * 1000;
+      const age = now - new Date(m.createdAt).getTime();
+      if (age > maxAge) return false;
+    }
+    if (opponentQ) {
+      const opp = m.player1Name === currentUser.displayName ? m.player2Name : m.player1Name;
+      if (!opp.toLowerCase().includes(opponentQ)) return false;
+    }
+    return true;
+  });
+
+  renderStats(filtered);
+  renderHistory(filtered);
+}
+
+async function refreshAll() {
+  try {
+    const me = await api('/api/auth/me');
+    currentUser = me.user;
+    if(!currentUser) {
+      setAuthMeta('Non connecté');
+      allMatches = [];
+      renderStats([]);
+      document.getElementById('history').innerHTML = '<div class="entry">Connecte-toi pour afficher l\\'historique.</div>';
+      return;
+    }
+    setAuthMeta('Connecté: ' + currentUser.displayName + ' (@' + currentUser.username + ')');
+    const data = await api('/api/matches');
+    allMatches = data.matches;
+    applyFilters();
+  } catch(e) {
+    setAuthMeta('Erreur: ' + e.message);
+  }
+}
+
+async function registerAccount() {
+  clearFieldErrors();
+  const username = document.getElementById('username').value.trim();
+  const displayName = document.getElementById('displayName').value.trim();
+  const password = document.getElementById('password').value;
+  const passwordConfirm = document.getElementById('passwordConfirm').value;
+  if(username.length < 3) return setFieldError('username', 'Le username doit contenir au moins 3 caractères.');
+  if(displayName.length < 2) return setFieldError('displayName', 'Le nom affiché doit contenir au moins 2 caractères.');
+  if(password.length < 8) return setFieldError('password', 'Le mot de passe doit contenir au moins 8 caractères.');
+  if(password !== passwordConfirm) return setFieldError('passwordConfirm', 'La confirmation du mot de passe ne correspond pas.');
+  try {
+    await api('/api/auth/register', 'POST', { username, displayName, password });
+    await refreshAll();
+    document.getElementById('auth-help').textContent = 'Compte créé avec succès. Tu peux lancer un match.';
+    document.getElementById('auth-help').classList.remove('err');
+  } catch(e) {
+    setAuthMeta(e.message);
+    const help = document.getElementById('auth-help');
+    help.textContent = e.message;
+    help.classList.add('err');
+  }
+}
+
+async function loginAccount() {
+  clearFieldErrors();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  if(username.length < 3) return setFieldError('username', 'Entre ton username.');
+  if(!password) return setFieldError('password', 'Entre ton mot de passe.');
+  try {
+    await api('/api/auth/login', 'POST', { username, password });
+    await refreshAll();
+    document.getElementById('auth-help').textContent = 'Connexion réussie.';
+    document.getElementById('auth-help').classList.remove('err');
+  } catch(e) {
+    setAuthMeta(e.message);
+    const help = document.getElementById('auth-help');
+    help.textContent = e.message;
+    help.classList.add('err');
+  }
+}
+
+async function logoutAccount() {
+  try { await api('/api/auth/logout', 'POST', {}); } catch(e) {}
+  await refreshAll();
+}
+
+async function deleteAccount() {
+  if(!currentUser) { setAuthMeta('Connecte-toi d\\'abord.'); return; }
+  const password = document.getElementById('password').value;
+  if(!password) { setAuthMeta('Entre ton mot de passe pour supprimer le compte.'); return; }
+  const ok = window.confirm('Supprimer définitivement ton compte et tout l\\'historique des matchs ?');
+  if(!ok) return;
+  try {
+    await api('/api/auth/delete-account', 'POST', { password });
+    currentUser = null;
+    allMatches = [];
+    document.getElementById('username').value = '';
+    document.getElementById('displayName').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('filter-opponent').value = '';
+    document.getElementById('filter-date').value = 'all';
+    setAuthMeta('Compte supprimé.');
+    renderStats([]);
+    document.getElementById('history').innerHTML = '<div class="entry">Compte supprimé. Tu peux en recréer un.</div>';
+  } catch(e) {
+    setAuthMeta(e.message);
+  }
+}
+
+function submitAuth() {
+  if(authMode === 'register') return registerAccount();
+  return loginAccount();
+}
+
+document.getElementById('username').addEventListener('input', validateRegisterFields);
+document.getElementById('displayName').addEventListener('input', validateRegisterFields);
+document.getElementById('password').addEventListener('input', validateRegisterFields);
+document.getElementById('passwordConfirm').addEventListener('input', validateRegisterFields);
+
+setAuthMode('register');
+
+refreshAll();
+</script>
+</body>
+</html>
+

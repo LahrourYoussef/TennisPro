@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match — TennisPro</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---- MATCH PAGE ---- */
+.match-page {
+  min-height: 100vh;
+  background: var(--ink);
+  padding-top: 5rem;
+  position:relative; overflow:hidden;
+}
+
+/* Animated court texture */
+.match-court-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(45,86,24,0.5) 0%, rgba(20,16,8,0) 65%),
+    radial-gradient(ellipse 80% 40% at 50% 80%, rgba(30,58,14,0.4) 0%, transparent 70%);
+}
+.match-court-lines {
+  position:absolute; inset:0; opacity:0.06;
+  background-image:
+    linear-gradient(90deg, transparent 49.5%, rgba(255,255,255,1) 49.5%, rgba(255,255,255,1) 50.5%, transparent 50.5%),
+    linear-gradient(180deg, transparent 14%, rgba(255,255,255,1) 14%, rgba(255,255,255,1) 14.8%, transparent 14.8%,
+      transparent 85%, rgba(255,255,255,1) 85%, rgba(255,255,255,1) 85.8%, transparent 85.8%);
+}
+
+.match-page .container {
+  position:relative; z-index:2;
+  padding-top:2.5rem; padding-bottom:4rem;
+  max-width:780px;
+}
+
+/* ---- HEADER ---- */
+.match-header { margin-bottom:2.5rem; }
+.match-title-row {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  flex-wrap:wrap; gap:1rem;
+}
+.match-label {
+  font-size:0.68rem; letter-spacing:0.22em; text-transform:uppercase;
+  color:var(--court-mid); font-weight:700; margin-bottom:0.5rem;
+  display:flex; align-items:center; gap:0.5rem;
+}
+.match-label::before { content:''; width:20px; height:1.5px; background:var(--court-mid); }
+.match-title {
+  font-family:'Anton', sans-serif;
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  color:var(--white); letter-spacing:0.03em; line-height:0.95;
+}
+.match-title em {
+  font-family:'Instrument Serif', serif;
+  font-style:italic; color:var(--clay); font-size:0.82em;
+}
+
+/* FORMAT SELECTOR */
+.format-selector {
+  display:flex; gap:0.5rem; flex-wrap:wrap;
+}
+.fmt-btn {
+  padding:0.5rem 1.1rem;
+  border-radius:var(--r-full);
+  border: 1px solid rgba(248,245,240,0.15);
+  background:transparent; color:rgba(248,245,240,0.5);
+  font-family:'Syne',sans-serif; font-size:0.75rem; font-weight:700;
+  letter-spacing:0.1em; text-transform:uppercase;
+  cursor:none; transition:all 0.2s;
+}
+.fmt-btn:hover { border-color:rgba(248,245,240,0.4); color:var(--white); }
+.fmt-btn.active {
+  background:rgba(200,83,26,0.2); border-color:rgba(200,83,26,0.6);
+  color:var(--clay-light);
+}
+
+.account-card {
+  margin-top:1rem;
+  padding:1rem;
+  border:1px solid rgba(248,245,240,0.12);
+  border-radius:0.9rem;
+  background:rgba(248,245,240,0.03);
+}
+.account-title {
+  font-size:0.68rem;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:rgba(248,245,240,0.55);
+  margin-bottom:0.65rem;
+}
+.account-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.5rem;
+}
+.account-input {
+  flex:1;
+  min-width:140px;
+  background:rgba(248,245,240,0.04);
+  border:1px solid rgba(248,245,240,0.18);
+  border-radius:99rem;
+  color:var(--white);
+  font-size:0.78rem;
+  padding:0.5rem 0.8rem;
+  outline:none;
+}
+.account-input:focus { border-color:rgba(200,83,26,0.8); }
+.account-btn {
+  border:1px solid rgba(248,245,240,0.2);
+  border-radius:99rem;
+  background:transparent;
+  color:rgba(248,245,240,0.75);
+  font-size:0.72rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  padding:0.5rem 0.9rem;
+  cursor:none;
+}
+.account-btn:hover {
+  color:var(--white);
+  border-color:rgba(248,245,240,0.45);
+}
+.account-meta {
+  margin-top:0.65rem;
+  font-size:0.78rem;
+  color:rgba(248,245,240,0.46);
+}
+
+/* ---- SCOREBOARD ---- */
+.scoreboard {
+  background:rgba(248,245,240,0.035);
+  border:1px solid rgba(248,245,240,0.1);
+  border-radius:1.5rem;
+  overflow:hidden;
+  backdrop-filter: blur(20px);
+  position:relative;
+}
+
+/* PLAYERS ROW */
+.players-row {
+  display:grid; grid-template-columns:1fr auto 1fr;
+  border-bottom:1px solid rgba(248,245,240,0.07);
+}
+
+.player-block {
+  padding:2rem 2rem 1.5rem;
+}
+.player-block:first-child { border-right:1px solid rgba(248,245,240,0.07); }
+.player-block:last-child { text-align:right; }
+
+.player-top {
+  display:flex; align-items:center; gap:0.6rem;
+  margin-bottom:1.5rem;
+}
+.player-block:last-child .player-top { flex-direction:row-reverse; }
+
+.serve-dot {
+  width:9px; height:9px; border-radius:50%;
+  background:var(--clay); flex-shrink:0;
+  opacity:0;
+  box-shadow:0 0 10px rgba(200,83,26,0.7);
+  transition:opacity 0.35s;
+}
+.player-block.serving .serve-dot { opacity:1; }
+
+.player-name-input {
+  background:transparent; border:none;
+  border-bottom:1px dashed rgba(248,245,240,0.25);
+  color:var(--white);
+  font-family:'Anton',sans-serif; font-size:1.15rem; letter-spacing:0.05em;
+  outline:none; padding:2px 0; width:100%;
+  transition:border-color 0.2s;
+}
+.player-name-input:focus { border-color:var(--clay); }
+.player-block:last-child .player-name-input { text-align:right; }
+
+/* SETS DISPLAY */
+.sets-display {
+  display:flex; gap:0.6rem; margin-bottom:0.5rem;
+}
+.player-block:last-child .sets-display { justify-content:flex-end; }
+
+.set-box {
+  font-family:'Anton',sans-serif;
+  font-size:1.5rem; letter-spacing:0.04em;
+  min-width:1.5rem; text-align:center;
+  color:rgba(248,245,240,0.2);
+  transition:color 0.3s;
+}
+.set-box.current { color:rgba(248,245,240,0.65); }
+.set-box.won { color:var(--gold); }
+
+/* GAME SCORE BIG */
+.game-big {
+  font-family:'Anton',sans-serif;
+  font-size: clamp(4rem, 10vw, 7rem);
+  letter-spacing:0.02em; line-height:1;
+  color:var(--white);
+  transition:color 0.3s;
+}
+.game-big.compact {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+.game-big.ahead { color:var(--clay-light); }
+.game-big.deuce { color:var(--gold-light); }
+
+/* VS SEPARATOR */
+.vs-col {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:1rem;
+  border-right:1px solid rgba(248,245,240,0.07);
+  gap:0.5rem;
+}
+.vs-label {
+  font-family:'Instrument Serif',serif; font-style:italic;
+  color:rgba(248,245,240,0.2); font-size:1rem;
+}
+.vs-divider { width:1px; flex:1; background:rgba(248,245,240,0.07); }
+
+/* ACTIONS ROW */
+.actions-row {
+  display:grid; grid-template-columns:1fr 1fr;
+  border-bottom:1px solid rgba(248,245,240,0.07);
+}
+
+.score-btn {
+  padding:1.25rem;
+  background:transparent;
+  border:none; border-right:1px solid rgba(248,245,240,0.07);
+  color:rgba(248,245,240,0.65);
+  font-family:'Syne',sans-serif; font-size:0.78rem;
+  font-weight:700; letter-spacing:0.14em; text-transform:uppercase;
+  cursor:none; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:0.5rem;
+}
+.score-btn:last-child { border-right:none; }
+.score-btn:hover {
+  background:rgba(200,83,26,0.12);
+  color:var(--clay-light);
+}
+.score-btn:active { transform:scale(0.98); }
+.score-btn .icon { font-size:1rem; }
+
+/* STATUS BAR */
+.status-bar {
+  padding:1rem 2rem;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:0.5rem;
+  border-bottom:1px solid rgba(248,245,240,0.07);
+  min-height:52px;
+}
+.status-msg {
+  font-size:0.85rem; color:rgba(248,245,240,0.45);
+  font-style:italic; flex:1;
+}
+.status-msg.highlight { color:var(--clay-light); font-style:normal; font-weight:500; }
+.service-side-msg {
+  font-size:0.78rem;
+  color:rgba(248,245,240,0.5);
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+}
+
+.undo-btn {
+  background:transparent; border:1px solid rgba(248,245,240,0.15);
+  border-radius:var(--r-full); padding:0.4rem 1rem;
+  color:rgba(248,245,240,0.4); font-family:'Syne',sans-serif;
+  font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase;
+  cursor:none; transition:all 0.2s;
+}
+.undo-btn:hover { border-color:rgba(248,245,240,0.4); color:var(--white); }
+
+/* WINNER PANEL */
+.winner-panel {
+  display:none; padding:2rem;
+  background:linear-gradient(135deg, rgba(200,83,26,0.12), rgba(201,145,42,0.12));
+  border-top:1px solid rgba(200,83,26,0.25);
+  text-align:center;
+}
+.winner-panel.show { display:block; }
+.winner-trophy { font-size:2.5rem; margin-bottom:0.5rem; }
+.winner-name {
+  font-family:'Anton',sans-serif;
+  font-size:2.2rem; color:var(--gold);
+  letter-spacing:0.04em; margin-bottom:0.25rem;
+}
+.winner-sub { color:rgba(248,245,240,0.4); font-size:0.85rem; font-style:italic; }
+
+/* BOTTOM CONTROLS */
+.bottom-controls {
+  padding:1.25rem 2rem;
+  display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;
+}
+.ctrl {
+  padding:0.55rem 1.25rem;
+  border-radius:var(--r-full);
+  border:1px solid rgba(248,245,240,0.12);
+  background:transparent; color:rgba(248,245,240,0.4);
+  font-family:'Syne',sans-serif; font-size:0.72rem;
+  font-weight:500; letter-spacing:0.1em; text-transform:uppercase;
+  cursor:none; transition:all 0.2s;
+}
+.ctrl:hover { background:rgba(248,245,240,0.06); color:var(--white); }
+.ctrl.danger:hover { background:rgba(200,83,26,0.12); color:var(--clay-light); border-color:rgba(200,83,26,0.3); }
+.ctrl.reset-all { margin-left:auto; }
+
+/* TOSS OVERLAY */
+.toss-overlay {
+  position:absolute;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(20,16,8,0.72);
+  backdrop-filter: blur(6px);
+  z-index:30;
+}
+.toss-overlay.show { display:flex; }
+.toss-card {
+  width:min(90%, 360px);
+  border:1px solid rgba(248,245,240,0.18);
+  border-radius:1rem;
+  padding:1.25rem;
+  text-align:center;
+  background:rgba(30,24,12,0.92);
+}
+.toss-title {
+  font-size:0.72rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:rgba(248,245,240,0.55);
+  margin-bottom:0.75rem;
+}
+.toss-coin-wrap {
+  width:64px;
+  height:64px;
+  margin:0 auto 0.8rem;
+  perspective:700px;
+}
+.toss-coin {
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition: transform 0.35s ease, filter 0.35s ease;
+  transform: rotateY(0deg);
+}
+.toss-face {
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Anton',sans-serif;
+  font-size:1.4rem;
+  color:var(--white);
+  background:radial-gradient(circle at 35% 35%, #f19b64 0%, #c8531a 65%, #8b3210 100%);
+  box-shadow: inset -7px -7px 10px rgba(0,0,0,0.28), 0 8px 24px rgba(200,83,26,0.4);
+  backface-visibility:hidden;
+}
+.toss-face.back { transform:rotateY(180deg); }
+.toss-coin.run {
+  animation:tossFlip 1.15s ease-in-out 1;
+}
+.toss-coin.settled {
+  filter: drop-shadow(0 0 14px rgba(232,184,74,0.55));
+}
+.toss-text {
+  color:var(--white);
+  font-family:'Anton',sans-serif;
+  letter-spacing:0.04em;
+  font-size:1.05rem;
+  min-height:1.4em;
+}
+@keyframes tossFlip {
+  0% { transform:translateY(0) rotateY(0deg); }
+  20% { transform:translateY(-32px) rotateY(360deg); }
+  48% { transform:translateY(-70px) rotateY(900deg); }
+  70% { transform:translateY(-30px) rotateY(1260deg); }
+  100% { transform:translateY(0) rotateY(var(--toss-end, 1440deg)); }
+}
+
+/* ---- HISTORY ---- */
+.history-section {
+  margin-top:2rem;
+}
+.history-title {
+  font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase;
+  color:rgba(248,245,240,0.3); font-weight:700; margin-bottom:0.75rem;
+}
+.history-list {
+  display:flex; flex-direction:column; gap:0.4rem;
+  max-height:160px; overflow-y:auto;
+}
+.history-entry {
+  display:flex; align-items:center; gap:0.75rem;
+  padding:0.4rem 0.75rem;
+  background:rgba(248,245,240,0.03);
+  border-radius:var(--r-sm);
+  font-size:0.78rem; color:rgba(248,245,240,0.35);
+}
+.history-entry .dot { width:6px; height:6px; border-radius:50%; background:var(--clay); flex-shrink:0; opacity:0.6; }
+.history-list::-webkit-scrollbar { width:3px; }
+.history-list::-webkit-scrollbar-thumb { background:rgba(200,83,26,0.3); border-radius:9px; }
+
+/* ---- RULES CARD ---- */
+.rules-card {
+  margin-top:2rem;
+  padding:1.5rem;
+  background:rgba(248,245,240,0.03);
+  border:1px solid rgba(248,245,240,0.08);
+  border-radius:var(--r-lg);
+}
+.rules-card h3 {
+  font-family:'Anton',sans-serif; font-size:1rem;
+  color:rgba(248,245,240,0.6); letter-spacing:0.05em; margin-bottom:1rem;
+}
+.rules-grid {
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+  gap:0.75rem;
+}
+.rule-item { display:flex; align-items:flex-start; gap:0.6rem; }
+.rule-icon { font-size:0.9rem; flex-shrink:0; margin-top:1px; }
+.rule-text { font-size:0.78rem; color:rgba(248,245,240,0.35); line-height:1.5; }
+
+@media (max-width:640px) {
+  .players-row { grid-template-columns:1fr 1fr; }
+  .vs-col { display:none; }
+  .player-block { padding:1.5rem 1.25rem 1rem; }
+  .game-big { font-size:3.5rem; }
+  .actions-row { grid-template-columns:1fr 1fr; }
+  .match-page .container { padding-top:1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<nav id="navbar">
+  <a href="index.html" class="nav-logo"><span class="ball"></span>TennisPro</a>
+  <div class="nav-links">
+    <a href="index.html">Accueil</a>
+    <a href="exercices.html">Exercices</a>
+    <a href="match.html" class="active">Match</a>
+    <a href="compte.html">Compte</a>
+  </div>
+</nav>
+
+<div class="match-page">
+  <div class="match-court-bg"></div>
+  <div class="match-court-lines"></div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <div class="match-header" data-reveal>
+      <div class="match-label">En direct</div>
+      <div class="match-title-row">
+        <div>
+          <div class="match-title">Score<br><em>du match</em></div>
+        </div>
+        <div class="format-selector">
+          <button class="fmt-btn" data-sets="1" onclick="selectFormat(1,this)">1 set</button>
+          <button class="fmt-btn active" data-sets="2" onclick="selectFormat(2,this)">Bo3</button>
+          <button class="fmt-btn" data-sets="3" onclick="selectFormat(3,this)">Bo5</button>
+        </div>
+      </div>
+      <div class="account-card">
+        <div class="account-title">Compte sécurisé</div>
+        <div class="account-row">
+          <input class="account-input" id="auth-username" placeholder="username" maxlength="24" />
+          <input class="account-input" id="auth-display" placeholder="nom affiché (inscription)" maxlength="20" />
+          <input class="account-input" id="auth-password" type="password" placeholder="mot de passe" maxlength="72" />
+        </div>
+        <div class="account-row" style="margin-top:0.5rem;">
+          <button class="account-btn" onclick="registerAccount()">Créer un compte</button>
+          <button class="account-btn" onclick="loginAccount()">Connexion</button>
+          <button class="account-btn" onclick="logoutAccount()">Déconnexion</button>
+        </div>
+        <div class="account-meta" id="auth-meta">Non connecté</div>
+      </div>
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div class="scoreboard" data-reveal data-reveal-delay="1">
+      <!-- PLAYERS -->
+      <div class="players-row">
+        <!-- Player 0 -->
+        <div class="player-block" id="pb-0">
+          <div class="player-top">
+            <div class="serve-dot"></div>
+            <input class="player-name-input" id="name-0" value="Moi" maxlength="12" />
+          </div>
+          <div class="sets-display" id="sets-disp-0"></div>
+          <div class="game-big" id="game-disp-0">0</div>
+        </div>
+
+        <!-- VS -->
+        <div class="vs-col">
+          <div class="vs-divider"></div>
+          <div class="vs-label">vs</div>
+          <div class="vs-divider"></div>
+        </div>
+
+        <!-- Player 1 -->
+        <div class="player-block" id="pb-1">
+          <div class="player-top">
+            <div class="serve-dot"></div>
+            <input class="player-name-input" id="name-1" value="Frère" maxlength="12" />
+          </div>
+          <div class="sets-display" id="sets-disp-1"></div>
+          <div class="game-big" id="game-disp-1">0</div>
+        </div>
+      </div>
+
+      <!-- SCORE BUTTONS -->
+      <div class="actions-row">
+        <button class="score-btn" onclick="addPoint(0)" id="btn-0">
+          <span class="icon">🎾</span>
+          <span id="btn-label-0">Point pour Moi</span>
+        </button>
+        <button class="score-btn" onclick="addPoint(1)" id="btn-1">
+          <span class="icon">🎾</span>
+          <span id="btn-label-1">Point pour Frère</span>
+        </button>
+      </div>
+
+      <!-- STATUS -->
+      <div class="status-bar">
+        <div class="status-msg" id="status-msg">Prêts ? Appuyez sur un bouton pour commencer !</div>
+        <div class="service-side-msg" id="service-side-msg">Service à droite</div>
+        <button class="undo-btn" onclick="undoPoint()">↩ Annuler</button>
+      </div>
+
+      <!-- WINNER -->
+      <div class="winner-panel" id="winner-panel">
+        <div class="winner-trophy">🏆</div>
+        <div class="winner-name" id="winner-name">—</div>
+        <div class="winner-sub">remporte le match !</div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="bottom-controls">
+        <button class="ctrl" onclick="virtualToss()">Toss virtuel</button>
+        <button class="ctrl" onclick="newGame()">Nouveau jeu</button>
+        <button class="ctrl danger reset-all" onclick="resetMatch()">Réinitialiser le match</button>
+      </div>
+
+      <div class="toss-overlay" id="toss-overlay" aria-hidden="true">
+        <div class="toss-card">
+          <div class="toss-title">Toss en cours</div>
+          <div class="toss-coin-wrap">
+            <div class="toss-coin" id="toss-coin">
+              <div class="toss-face front" id="toss-face-front">M</div>
+              <div class="toss-face back" id="toss-face-back">F</div>
+            </div>
+          </div>
+          <div class="toss-text" id="toss-text">Préparation...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="history-section" data-reveal data-reveal-delay="2">
+      <div class="history-title">Historique des points</div>
+      <div class="history-list" id="history-list">
+        <div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Aucun point joué.</div>
+      </div>
+    </div>
+
+    <div class="history-section" data-reveal data-reveal-delay="2">
+      <div class="history-title">Historique des matchs (compte)</div>
+      <div class="history-list" id="match-history-list">
+        <div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Connecte-toi pour voir l'historique des matchs.</div>
+      </div>
+    </div>
+
+    <!-- RULES -->
+    <div class="rules-card" data-reveal data-reveal-delay="3">
+      <h3>Rappel des règles</h3>
+      <div class="rules-grid">
+        <div class="rule-item"><div class="rule-icon">🎯</div><div class="rule-text">Les points : 0 — 15 — 30 — 40 — Jeu</div></div>
+        <div class="rule-item"><div class="rule-icon">⚖️</div><div class="rule-text">À 40-40 c'est le Deuce. Il faut 2 points d'écart pour gagner le jeu.</div></div>
+        <div class="rule-item"><div class="rule-icon">🎮</div><div class="rule-text">Il faut 6 jeux pour gagner un set, avec 2 jeux d'écart.</div></div>
+        <div class="rule-item"><div class="rule-icon">🏅</div><div class="rule-text">À 6-6, tie-break : premier à 7 points avec 2 de plus.</div></div>
+        <div class="rule-item"><div class="rule-icon">🔄</div><div class="rule-text">Le serveur change à chaque jeu. Balle rouge = serveur actuel.</div></div>
+        <div class="rule-item"><div class="rule-icon">↩️</div><div class="rule-text">Tu peux annuler le dernier point si erreur de saisie.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="index.html" class="footer-logo">Tennis<span>Pro</span></a>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="match.html">Match</a>
+      <a href="compte.html">Compte</a>
+    </div>
+  </div>
+  <p class="footer-copy">TennisPro — fait avec ♥ pour apprendre le tennis en famille</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+// ---- STATE ----
+const PTS = ['0','15','30','40'];
+let S = {};
+let historyStack = [];
+let historyLog = [];
+let setsToWin = 2;
+let currentUser = null;
+let matchPersisted = false;
+
+async function api(path, method='GET', body=null) {
+  const opts = { method, headers:{} };
+  if(body){
+    opts.headers['Content-Type']='application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || 'Erreur API');
+  return data;
+}
+
+function setAuthMeta(msg) {
+  document.getElementById('auth-meta').textContent = msg;
+}
+
+function applyUserToUI() {
+  if(currentUser) {
+    setAuthMeta('Connecté: ' + currentUser.displayName + ' (@' + currentUser.username + ')');
+    document.getElementById('name-0').value = currentUser.displayName;
+    updateBtnLabels();
+  } else {
+    setAuthMeta('Non connecté');
+  }
+}
+
+async function loadSession() {
+  try {
+    const data = await api('/api/auth/me');
+    currentUser = data.user;
+    applyUserToUI();
+    if(currentUser) await loadMatchHistory();
+  } catch(e) {
+    setAuthMeta('Erreur de session');
+  }
+}
+
+async function registerAccount() {
+  const username = document.getElementById('auth-username').value.trim();
+  const displayName = document.getElementById('auth-display').value.trim();
+  const password = document.getElementById('auth-password').value;
+  try {
+    const data = await api('/api/auth/register', 'POST', { username, displayName, password });
+    currentUser = data.user;
+    applyUserToUI();
+    setStatus('Compte créé et connecté. Lance le toss !', true);
+    await loadMatchHistory();
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+async function loginAccount() {
+  const username = document.getElementById('auth-username').value.trim();
+  const password = document.getElementById('auth-password').value;
+  try {
+    const data = await api('/api/auth/login', 'POST', { username, password });
+    currentUser = data.user;
+    applyUserToUI();
+    setStatus('Connexion réussie. Lance le toss !', true);
+    await loadMatchHistory();
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+async function logoutAccount() {
+  try {
+    await api('/api/auth/logout', 'POST', {});
+  } catch(e) {}
+  currentUser = null;
+  applyUserToUI();
+  document.getElementById('match-history-list').innerHTML = '<div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Connecte-toi pour voir l\\'historique des matchs.</div>';
+  setStatus('Déconnecté.', true);
+}
+
+async function loadMatchHistory() {
+  const list = document.getElementById('match-history-list');
+  if(!currentUser) {
+    list.innerHTML = '<div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Connecte-toi pour voir l\\'historique des matchs.</div>';
+    return;
+  }
+  try {
+    const data = await api('/api/matches');
+    if(!data.matches.length) {
+      list.innerHTML = '<div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Aucun match enregistré.</div>';
+      return;
+    }
+    list.innerHTML = data.matches.map(m => {
+      const stamp = new Date(m.createdAt).toLocaleString('fr-FR');
+      return '<div class="history-entry"><div class="dot"></div><span>'+m.player1Name+' vs '+m.player2Name+' — '+m.winnerName+' gagne ('+m.finalGames+') · '+stamp+'</span></div>';
+    }).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Impossible de charger l\\'historique.</div>';
+  }
+}
+
+function name(p) { return document.getElementById('name-'+p).value.trim() || (p===0?'Joueur 1':'Joueur 2'); }
+
+function initState() {
+  S = {
+    points:[0,0],
+    games:[0,0],
+    sets:Array.from({length:10},()=>[0,0]),
+    currentSet:0,
+    serving:-1,
+    deuce:false,
+    adv:-1,
+    over:false,
+    setsWon:[0,0]
+  };
+  historyStack=[];
+  historyLog=[];
+  matchPersisted=false;
+  renderHistory();
+}
+
+function selectFormat(n, btn) {
+  setsToWin = n;
+  document.querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  resetMatch();
+}
+
+function resetMatch() {
+  initState();
+  document.getElementById('winner-panel').classList.remove('show');
+  render();
+  setStatus('Prêts ? Lancez le toss pour choisir le serveur.', true);
+  updateBtnLabels();
+}
+
+function newGame() {
+  if(S.over) return;
+  if(!currentUser) { setStatus('Crée un compte ou connecte-toi avant de jouer.', true); return; }
+  if(S.serving===-1) { setStatus('Faites le toss avant de commencer le match.', true); return; }
+  S.points=[0,0]; S.deuce=false; S.adv=-1;
+  setStatus('Nouveau jeu. ' + name(S.serving) + ' au service.', true);
+  render();
+}
+
+function setStatus(msg, highlight=false) {
+  const el = document.getElementById('status-msg');
+  el.textContent = msg;
+  el.className = 'status-msg' + (highlight?' highlight':'');
+}
+
+function getServiceSide() {
+  const totalPoints = S.points[0] + S.points[1];
+  return totalPoints % 2 === 0 ? 'droite' : 'gauche';
+}
+
+function updateServiceSideMsg() {
+  const sideEl = document.getElementById('service-side-msg');
+  if (S.over) {
+    sideEl.textContent = 'Match terminé';
+    return;
+  }
+  if (S.serving===-1) {
+    sideEl.textContent = 'En attente du toss';
+    return;
+  }
+  sideEl.textContent = 'Service à ' + getServiceSide();
+}
+
+function virtualToss() {
+  if (S.over) return;
+  if(!currentUser) { setStatus('Connecte-toi avant le toss.', true); return; }
+  const overlay = document.getElementById('toss-overlay');
+  const coin = document.getElementById('toss-coin');
+  const faceFront = document.getElementById('toss-face-front');
+  const faceBack = document.getElementById('toss-face-back');
+  const text = document.getElementById('toss-text');
+  if (!overlay || !coin || !faceFront || !faceBack || !text) return;
+  if (overlay.classList.contains('show')) return;
+
+  const i0 = (name(0).trim().charAt(0) || 'J').toUpperCase();
+  const i1 = (name(1).trim().charAt(0) || 'J').toUpperCase();
+  faceFront.textContent = i0;
+  faceBack.textContent = i1;
+
+  overlay.classList.add('show');
+  text.textContent = 'Lancement...';
+  coin.classList.remove('run');
+  coin.classList.remove('settled');
+  coin.style.transform = 'rotateY(0deg)';
+  coin.style.setProperty('--toss-end', '1440deg');
+  void coin.offsetWidth;
+  coin.classList.add('run');
+
+  setTimeout(() => {
+    S.serving = Math.random() < 0.5 ? 0 : 1;
+    // Place le gagnant du toss sur la face visible pour éviter tout décalage visuel.
+    faceFront.textContent = S.serving === 0 ? i0 : i1;
+    faceBack.textContent = S.serving === 0 ? i1 : i0;
+    coin.classList.remove('run');
+    coin.style.setProperty('--toss-end', S.serving === 0 ? '1440deg' : '1620deg');
+    void coin.offsetWidth;
+    coin.classList.add('run');
+    setTimeout(() => {
+      coin.classList.remove('run');
+      coin.style.transform = 'rotateY(0deg)';
+      coin.classList.add('settled');
+      text.textContent = name(S.serving) + ' sert en premier !';
+      setStatus('Toss gagné: ' + name(S.serving) + ' sert en premier.', true);
+      render();
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        coin.classList.remove('settled');
+        coin.style.transform = 'rotateY(0deg)';
+        faceFront.textContent = i0;
+        faceBack.textContent = i1;
+        text.textContent = 'Préparation...';
+      }, 1700);
+    }, 1150);
+  }, 200);
+}
+
+function addPoint(p) {
+  if(S.over) return;
+  if(!currentUser) { setStatus('Connecte-toi pour compter les points.', true); return; }
+  if(S.serving===-1) { setStatus('Faites le toss avant de compter les points.', true); return; }
+  historyStack.push(JSON.parse(JSON.stringify(S)));
+  const o=1-p;
+
+  if(S.deuce) {
+    if(S.adv===-1){ S.adv=p; setStatus('Avantage '+name(p)+' !', true); }
+    else if(S.adv===p){ winGame(p,'Avantage converti !'); }
+    else { S.adv=-1; setStatus('Égalité — Deuce !'); }
+  } else {
+    S.points[p]++;
+    const pp=S.points[p], op=S.points[o];
+    if(pp===3 && op===3) {
+      S.deuce=true; S.adv=-1; setStatus('Égalité — Deuce !');
+    } else if(pp>=4 && (pp-op)>=2) {
+      winGame(p,'Jeu gagné en ligne !');
+    } else {
+      setStatus(PTS[Math.min(pp,3)]+' – '+PTS[Math.min(op,3)]);
+    }
+  }
+  render();
+}
+
+function winGame(p, msg) {
+  logEvent(name(p)+' remporte le jeu ('+S.games[0]+'-'+S.games[1]+')');
+  S.games[p]++;
+  S.points=[0,0]; S.deuce=false; S.adv=-1;
+  S.serving=1-S.serving;
+  const o=1-p, g=S.games;
+  const needSet = (g[p]>=6 && g[p]-g[o]>=2) || g[p]===7;
+  if(needSet){ winSet(p); }
+  else { setStatus('Jeu '+name(p)+' ! Score : '+g[0]+' – '+g[1]+'. Service: '+name(S.serving)+'.'); }
+}
+
+function winSet(p) {
+  S.sets[S.currentSet]=[...S.games];
+  logEvent(name(p)+' remporte le set '+S.sets[S.currentSet][0]+'-'+S.sets[S.currentSet][1]);
+  S.setsWon[p]++;
+  S.games=[0,0];
+  if(S.setsWon[p]>=setsToWin){
+    S.over=true;
+    document.getElementById('winner-panel').classList.add('show');
+    document.getElementById('winner-name').textContent=name(p);
+    logEvent('🏆 Match terminé — Victoire de '+name(p));
+    setStatus('Match terminé ! Bravo '+name(p)+' !', true);
+    saveMatchIfNeeded(name(p));
+  } else {
+    S.currentSet++;
+    setStatus('Set pour '+name(p)+' ! Nouveau set. Score des sets : '+S.setsWon[0]+'-'+S.setsWon[1], true);
+  }
+}
+
+async function saveMatchIfNeeded(winnerName) {
+  if(matchPersisted || !currentUser) return;
+  const finishedSets = S.sets.slice(0, S.currentSet + 1);
+  const finalGames = S.sets[S.currentSet][0] + '-' + S.sets[S.currentSet][1];
+  try {
+    await api('/api/matches', 'POST', {
+      player1Name: name(0),
+      player2Name: name(1),
+      winnerName,
+      sets: finishedSets,
+      finalGames
+    });
+    matchPersisted = true;
+    loadMatchHistory();
+  } catch(e) {
+    setStatus('Match terminé (sauvegarde impossible: ' + e.message + ')', true);
+  }
+}
+
+function undoPoint() {
+  if(!historyStack.length) { setStatus('Rien à annuler.'); return; }
+  S=historyStack.pop();
+  if(historyLog.length) historyLog.pop();
+  document.getElementById('winner-panel').classList.remove('show');
+  setStatus('Point annulé.');
+  render();
+  renderHistory();
+}
+
+function logEvent(msg) {
+  historyLog.unshift(msg);
+  if(historyLog.length>30) historyLog.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if(!historyLog.length) {
+    list.innerHTML='<div class="history-entry" style="color:rgba(248,245,240,0.2);font-style:italic;">Aucun point joué.</div>';
+    return;
+  }
+  list.innerHTML = historyLog.map(e=>`<div class="history-entry"><div class="dot"></div><span>${e}</span></div>`).join('');
+}
+
+function getPtLabel(p) {
+  if(S.deuce) {
+    if(S.adv===p) return 'ad';
+    if(S.adv===-1) return 'deuce';
+    return 'deuce';
+  }
+  return PTS[Math.min(S.points[p],3)];
+}
+
+function render() {
+  const totalSets = setsToWin*2-1;
+  for(let p=0;p<2;p++){
+    const o=1-p;
+    // Sets
+    let sHtml='';
+    for(let s=0;s<totalSets;s++){
+      let cls='set-box', val;
+      if(s<S.currentSet){ cls+=' won'; val=S.sets[s][p]; }
+      else if(s===S.currentSet){ cls+=' current'; val=S.games[p]; }
+      else { val='–'; }
+      sHtml+=`<span class="${cls}">${val}</span>`;
+    }
+    document.getElementById('sets-disp-'+p).innerHTML=sHtml;
+
+    // Game score
+    const lbl=getPtLabel(p);
+    const isAhead = S.points[p]>S.points[o] || (S.deuce&&S.adv===p);
+    const isDeuce = S.deuce&&S.adv===-1;
+    const isCompact = lbl==='ad' || lbl==='deuce';
+    const el=document.getElementById('game-disp-'+p);
+    el.textContent=lbl;
+    el.className='game-big'+(isCompact?' compact':'')+(isDeuce?' deuce':isAhead?' ahead':'');
+
+    // Serving
+    document.getElementById('pb-'+p).className='player-block'+(S.serving===p?' serving':'');
+  }
+  updateServiceSideMsg();
+}
+
+function updateBtnLabels() {
+  document.getElementById('btn-label-0').textContent = 'Point pour '+name(0);
+  document.getElementById('btn-label-1').textContent = 'Point pour '+name(1);
+}
+
+document.getElementById('name-0').addEventListener('input', updateBtnLabels);
+document.getElementById('name-1').addEventListener('input', updateBtnLabels);
+
+resetMatch();
+loadSession();
+</script>
+</body>
+</html>

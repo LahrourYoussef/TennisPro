@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices — TennisPro</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---- EXERCICES PAGE ---- */
+.page-hero {
+  padding: 10rem 0 5rem;
+  background: var(--ink);
+  position:relative; overflow:hidden;
+}
+.page-hero::after {
+  content:'';
+  position:absolute; bottom:0; left:0; right:0; height:80px;
+  background: linear-gradient(to top, var(--white), transparent);
+}
+.page-hero-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(200,83,26,0.12) 0%, transparent 70%);
+}
+.page-hero-label {
+  font-size:0.68rem; letter-spacing:0.25em; text-transform:uppercase;
+  color:var(--clay); font-weight:700; margin-bottom:0.75rem;
+  display:flex; align-items:center; gap:0.5rem;
+}
+.page-hero-label::before { content:''; width:24px; height:1.5px; background:var(--clay); }
+.page-hero h1 {
+  font-family:'Anton', sans-serif;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  color:var(--white); letter-spacing:0.02em; line-height:0.95;
+}
+.page-hero h1 em {
+  font-family:'Instrument Serif', serif;
+  font-style:italic; color:var(--clay); font-size:0.85em;
+}
+.page-hero-desc {
+  color:rgba(248,245,240,0.5); font-size:0.95rem;
+  line-height:1.65; max-width:420px; margin-top:1.25rem;
+}
+
+/* ---- FILTER BAR ---- */
+.filter-section {
+  padding: 3rem 0 2rem;
+  background: var(--white);
+  position:sticky; top:68px; z-index:50;
+  border-bottom: 1px solid var(--border);
+}
+.filter-inner {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:1.5rem; flex-wrap:wrap;
+}
+.filter-tabs { display:flex; gap:0.5rem; }
+.filter-tab {
+  padding:0.6rem 1.5rem;
+  border-radius:var(--r-full);
+  border: 1.5px solid var(--border-med);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family:'Syne', sans-serif;
+  font-size:0.8rem; font-weight:700;
+  letter-spacing:0.12em; text-transform:uppercase;
+  cursor:none; transition:all 0.2s;
+}
+.filter-tab:hover { border-color:var(--clay); color:var(--clay); }
+.filter-tab.active {
+  background:var(--clay); border-color:var(--clay);
+  color:var(--white); box-shadow: 0 4px 16px rgba(200,83,26,0.3);
+}
+.filter-count {
+  font-size:0.82rem; color:var(--ink-soft); font-style:italic;
+}
+.filter-count span { color:var(--clay); font-weight:700; font-style:normal; }
+
+/* ---- EXERCISES GRID ---- */
+.exercises-section { padding: 3rem 0 6rem; }
+
+.exercises-list {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.ex-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow:hidden;
+  cursor:none;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+  background: var(--white);
+}
+.ex-card:hover {
+  border-color: var(--clay);
+  box-shadow: 0 12px 40px rgba(200,83,26,0.1);
+  transform: translateY(-4px);
+}
+.ex-card.open { border-color: var(--clay); box-shadow: 0 6px 24px rgba(200,83,26,0.12); }
+
+.ex-card-head {
+  padding: 1.5rem;
+  display:flex; align-items:flex-start; gap:1.1rem;
+  cursor:none;
+}
+
+.ex-thumb {
+  width:56px; height:56px; flex-shrink:0;
+  border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.6rem;
+  transition: transform 0.3s;
+}
+.ex-card:hover .ex-thumb { transform: scale(1.08) rotate(-5deg); }
+.ex-thumb.clay { background: var(--clay-pale); }
+.ex-thumb.gold { background: rgba(201,145,42,0.15); }
+.ex-thumb.green { background: rgba(61,117,34,0.12); }
+
+.ex-meta { flex:1; }
+.ex-tag {
+  font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--clay); font-weight:700; margin-bottom:0.3rem;
+}
+.ex-title {
+  font-family:'Anton', sans-serif;
+  font-size:1.1rem; letter-spacing:0.03em;
+  line-height:1.2; color:var(--ink);
+}
+.ex-teaser {
+  font-size:0.82rem; color:var(--ink-soft);
+  line-height:1.5; margin-top:0.3rem;
+  font-style:italic;
+}
+
+.ex-toggle-btn {
+  width:32px; height:32px; flex-shrink:0;
+  border-radius:50%;
+  border: 1.5px solid var(--border-med);
+  background: transparent; cursor:none;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--ink-soft); font-size:1.1rem; line-height:1;
+  transition: all 0.25s;
+  margin-top:0.2rem;
+}
+.ex-card.open .ex-toggle-btn {
+  background:var(--clay); border-color:var(--clay);
+  color:var(--white); transform:rotate(45deg);
+}
+
+.ex-body {
+  display:none;
+  padding: 0 1.5rem 1.5rem;
+}
+.ex-card.open .ex-body { display:block; }
+
+.ex-divider {
+  height:1px; background:var(--border); margin-bottom:1.25rem;
+}
+
+.ex-steps {
+  list-style:none; counter-reset:step;
+  display:flex; flex-direction:column; gap:0.5rem;
+}
+.ex-steps li {
+  display:flex; align-items:flex-start; gap:0.75rem;
+  font-size:0.86rem; color:var(--ink-mid); line-height:1.55;
+  counter-increment:step;
+}
+.ex-steps li::before {
+  content:counter(step);
+  min-width:22px; height:22px; flex-shrink:0;
+  background:var(--clay); color:var(--white);
+  font-size:0.65rem; font-weight:700;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  margin-top:1px;
+}
+
+.ex-tip-box {
+  display:flex; align-items:flex-start; gap:0.7rem;
+  background: linear-gradient(135deg, #FEF0E8, #FDEADF);
+  border: 1px solid rgba(200,83,26,0.2);
+  border-radius: var(--r-md);
+  padding: 0.85rem 1rem;
+  margin-top:1rem;
+}
+.tip-icon { font-size:1rem; flex-shrink:0; margin-top:1px; }
+.tip-content .tip-label {
+  font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase;
+  font-weight:700; color:var(--clay); margin-bottom:0.2rem;
+}
+.tip-content p { font-size:0.82rem; color:var(--clay-deep); line-height:1.55; }
+
+/* ---- LEVEL INDICATOR ---- */
+.level-indicator {
+  display:flex; align-items:center; gap:0.5rem;
+  margin-top:0.85rem;
+}
+.level-pip {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--border-med);
+}
+.level-pip.filled.clay { background:var(--clay); }
+.level-pip.filled.gold { background:var(--gold); }
+.level-pip.filled.green { background:var(--grass); }
+.level-indicator span {
+  font-size:0.68rem; color:var(--ink-soft); letter-spacing:0.08em;
+}
+
+/* ---- EMPTY STATE ---- */
+.empty { text-align:center; padding:4rem 0; color:var(--ink-soft); }
+.empty p { font-size:0.95rem; }
+
+@media (max-width:768px) {
+  .exercises-list { grid-template-columns:1fr; }
+  .filter-section { top:60px; }
+  .filter-inner { gap:0.75rem; }
+  .page-hero { padding:8rem 0 4rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<nav id="navbar">
+  <a href="index.html" class="nav-logo"><span class="ball"></span>TennisPro</a>
+  <div class="nav-links">
+    <a href="index.html">Accueil</a>
+    <a href="exercices.html" class="active">Exercices</a>
+    <a href="match.html">Match</a>
+    <a href="compte.html">Compte</a>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="container" style="position:relative;z-index:2;">
+    <div class="page-hero-label">Entraînement</div>
+    <h1>Exercices<br><em>de tennis</em></h1>
+    <p class="page-hero-desc">15 exercices concrets classés par niveau. Clique sur une fiche pour voir les étapes et le conseil du coach.</p>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="filter-section">
+  <div class="container">
+    <div class="filter-inner">
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-level="debutant" onclick="setLevel('debutant',this)">Débutant</button>
+        <button class="filter-tab" data-level="intermediaire" onclick="setLevel('intermediaire',this)">Intermédiaire</button>
+        <button class="filter-tab" data-level="avance" onclick="setLevel('avance',this)">Avancé</button>
+      </div>
+      <div class="filter-count"><span id="ex-count">5</span> exercices</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISES -->
+<section class="exercises-section">
+  <div class="container">
+    <div class="exercises-list" id="exercises-list"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="index.html" class="footer-logo">Tennis<span>Pro</span></a>
+    <div class="footer-links">
+      <a href="index.html">Accueil</a>
+      <a href="exercices.html">Exercices</a>
+      <a href="match.html">Match</a>
+      <a href="compte.html">Compte</a>
+    </div>
+  </div>
+  <p class="footer-copy">TennisPro — fait avec ♥ pour apprendre le tennis en famille</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+const EXERCISES = [
+  {level:'debutant',icon:'🎾',tag:'Lancer',title:'La balle en l\'air',teaser:'Apprendre à lancer avant de frapper.',steps:['Tiens la balle dans la paume de ta main non-dominante','Lance-la verticalement à 30–40 cm au-dessus de la tête','Rattrape-la sans bouger les pieds','Répète 20 fois, puis essaie les yeux mi-fermés'],tip:'Le lancer est 50 % du service. Un mauvais lancer = une faute garantie. Prends le temps de le perfectionner avant tout.'},
+  {level:'debutant',icon:'🏓',tag:'Mini-tennis',title:'Le match de poche',teaser:'Jouer dans les carrés de service pour apprivoiser la balle.',steps:['Délimitez votre terrain : uniquement les carrés de service','Frappez doucement, balles très lentes','Laissez toujours la balle rebondir une fois','Comptez vos échanges consécutifs — battez votre record !'],tip:'Jouer petit apprend la précision. Les pros font du mini-tennis à l\'échauffement jusqu\'en Grand Chelem.'},
+  {level:'debutant',icon:'🧱',tag:'Coup droit',title:'Tape au mur',teaser:'Le mur comme partenaire infatigable.',steps:['Place-toi à 2–3 m du mur','Frappe la balle doucement contre le mur','Laisse rebondir, frappe à nouveau','Objectif : 5 frappes de suite. Puis 10, puis 20.'],tip:'Le mur ne juge pas, ne rate jamais, et répond instantanément. C\'est le meilleur entraîneur qui soit pour débuter.'},
+  {level:'debutant',icon:'🤝',tag:'Échanges',title:'Rallye à la main',teaser:'Comprendre les trajectoires sans raquette.',steps:['Face à face, 5–6 mètres d\'écart','Lance la balle à ta hauteur de hanche vers ton partenaire','Il attrape et relance sans qu\'elle tombe','Objectif : 20 échanges consécutifs'],tip:'Avant de frapper avec une raquette, comprendre comment la balle se déplace en l\'air est fondamental.'},
+  {level:'debutant',icon:'🦵',tag:'Déplacement',title:'Les pas chassés',teaser:'Ne jamais croiser les pieds sur le court.',steps:['Pars du centre du court (la marque T)','Pas chassés vers la droite jusqu\'au couloir','Reviens au centre en pas chassés','Puis vers la gauche — 10 allers-retours'],tip:'La règle d\'or : ne jamais croiser les jambes sur le court. Toujours se déplacer en glissant latéralement.'},
+
+  {level:'intermediaire',icon:'💫',tag:'Service',title:'Le slice',teaser:'Mettre de l\'effet pour un service difficile à retourner.',steps:['Lance la balle légèrement sur ta droite (pour droitier)','Frappe à 13h comme sur le cadran d\'une horloge','La raquette passe sur le côté de la balle, pas dessus','La balle doit partir en courbe vers le couloir droit adverse'],tip:'Le slice fait dévier la balle hors du court adverse avant qu\'il n\'ait le temps de se déplacer. Très redoutable !'},
+  {level:'intermediaire',icon:'💥',tag:'Coup droit',title:'Accélération progressive',teaser:'Comprendre d\'où vient la puissance.',steps:['5 balles frappées à 30% de ta puissance maximale','5 balles à 60% — sens la rotation des hanches','5 balles à 90% — garde le contrôle','Analyse : où tu perds en précision ?'],tip:'La puissance vient des jambes et des hanches, pas du bras. Si tu forces avec le bras, tu perds en contrôle ET en puissance.'},
+  {level:'intermediaire',icon:'🔙',tag:'Revers',title:'Revers deux mains',teaser:'La stabilité du revers avec les deux mains.',steps:['Main directrice en bas (dominant), l\'autre en soutien au-dessus','Prépare en rotation des épaules vers l\'arrière','Contact avec la balle à hauteur de ta hanche','Accompagne la raquette vers ta cible après l\'impact'],tip:'Les deux coudes pointent vers le bas à l\'impact — c\'est le signal que tu tiens bien la raquette.'},
+  {level:'intermediaire',icon:'🏃',tag:'Déplacement',title:'La croix des 4 points',teaser:'Sprint et récupération de position.',steps:['Pose 4 cônes : au filet, au fond, couloir gauche, couloir droit','Pars du centre au signal','Touche chaque cône dans l\'ordre, reviens au centre entre chaque','10 répétitions — chronomètre-toi pour progresser'],tip:'Revenir au centre après chaque frappe, c\'est la règle numéro 1 de la tactique. Entraîne ton corps à le faire automatiquement.'},
+  {level:'intermediaire',icon:'📐',tag:'Tactique',title:'Croisé ou en ligne',teaser:'Construire son jeu avec deux directions de frappe.',steps:['2 balles frappées croisées (diagonale)','2 balles frappées en long de ligne (droit)','Alterne sans pause','Essaie de tenir 10 coups en alternant'],tip:'Croisé = plus de filet à traverser = plus de sécurité. Long de ligne = angle ouvert mais plus risqué. Sache quand utiliser lequel.'},
+
+  {level:'avance',icon:'⚡',tag:'Service',title:'Kick service',teaser:'Le service à effet lifté qui rebondit haut.',steps:['Lance la balle derrière ta tête et légèrement à gauche','Frappe en brossant de 7h à 1h (comme une brosse vers le haut)','Génère un effet lifté en accélérant de bas en haut','La balle doit monter, chuter et rebondir très haut'],tip:'Le kick est le meilleur deuxième service : difficile à lire, rebond inconfortable pour l\'adversaire, et taux de fautes réduit.'},
+  {level:'avance',icon:'🎭',tag:'Tactique',title:'Le schéma S+1',teaser:'Servir et attaquer sur la première balle.',steps:['Service posé sur le couloir extérieur','Monte au filet immédiatement derrière ton service','Frappe la volée en croix ou dans l\'angle ouvert','Entraîne-toi sur 20 répétitions consécutives'],tip:'Ce schéma déstabilise l\'adversaire dès le premier échange. Il faut que ton service soit solide pour que ça marche.'},
+  {level:'avance',icon:'🌀',tag:'Coup droit',title:'L\'inside-out',teaser:'Courir sur son coup droit pour créer des angles impossibles.',steps:['Adversaire frappe sur ton revers (gauche pour droitier)','Tu contournes la balle par la gauche (course en dehors du court)','Tu frappes en coup droit en diagonale vers le couloir droit adverse','La balle part de l\'extérieur du court vers l\'angle adverse'],tip:'Federer en a fait sa marque de fabrique. Ce coup crée un angle mathématiquement impossible à défendre si bien exécuté.'},
+  {level:'avance',icon:'🎯',tag:'Volée',title:'Volée enchaînée',teaser:'Deux volées de suite au filet sans reculer.',steps:['Ton partenaire frappe une balle côté coup droit','Tu vollées sans rebond','Il frappe immédiatement côté revers','Tu vollées à nouveau sans reculer d\'un pas'],tip:'La volée ce n\'est pas frapper, c\'est bloquer. La raquette coupe et redirige. Si tu swingues, tu rates.'},
+  {level:'avance',icon:'🧠',tag:'Mental',title:'Jeu sous pression',teaser:'S\'entraîner à gagner dans les moments cruciaux.',steps:['Commence chaque jeu à 0-40 en ta défaveur (3 balles de break contre toi)','Essaie de gagner le jeu depuis cette situation','Si tu réussis, recommence à 0-40','Si tu perds, tu perds — mais note ce que tu as ressenti'],tip:'Les grands champions ne jouent pas mieux dans les moments importants. Ils paniquent moins. Entraîner ton mental, c\'est entraîner ça.'},
+];
+
+let currentLevel = 'debutant';
+let openId = null;
+
+const COLORS = { debutant:'clay', intermediaire:'gold', avance:'green' };
+
+function setLevel(level, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLevel = level;
+  openId = null;
+  render();
+  // Check URL param
+  const url = new URL(window.location);
+  url.searchParams.set('level', level);
+  history.replaceState({}, '', url);
+}
+
+function render() {
+  const list = document.getElementById('exercises-list');
+  const exs = EXERCISES.filter(e => e.level === currentLevel);
+  document.getElementById('ex-count').textContent = exs.length;
+  const color = COLORS[currentLevel];
+
+  list.innerHTML = exs.map((e, i) => {
+    const id = `ex-${i}`;
+    const pipCount = currentLevel === 'debutant' ? 1 : currentLevel === 'intermediaire' ? 2 : 3;
+    const pips = [1,2,3].map(n => `<div class="level-pip ${n<=pipCount?'filled '+color:''}"></div>`).join('');
+    return `
+    <div class="ex-card" id="${id}" data-reveal data-reveal-delay="${(i%3)+1}">
+      <div class="ex-card-head" onclick="toggle('${id}')">
+        <div class="ex-thumb ${color}">${e.icon}</div>
+        <div class="ex-meta">
+          <div class="ex-tag">${e.tag}</div>
+          <div class="ex-title">${e.title}</div>
+          <div class="ex-teaser">${e.teaser}</div>
+          <div class="level-indicator">${pips}<span>${currentLevel.charAt(0).toUpperCase()+currentLevel.slice(1)}</span></div>
+        </div>
+        <button class="ex-toggle-btn" aria-label="Détails">+</button>
+      </div>
+      <div class="ex-body">
+        <div class="ex-divider"></div>
+        <ul class="ex-steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ul>
+        ${e.tip?`<div class="ex-tip-box"><div class="tip-icon">💡</div><div class="tip-content"><div class="tip-label">Conseil du coach</div><p>${e.tip}</p></div></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // trigger reveal
+  requestAnimationFrame(() => {
+    document.querySelectorAll('[data-reveal]').forEach(el => {
+      const delay = el.dataset.revealDelay ? el.dataset.revealDelay * 80 : 0;
+      setTimeout(() => el.classList.add('revealed'), delay);
+    });
+  });
+}
+
+function toggle(id) {
+  const card = document.getElementById(id);
+  if (openId && openId !== id) {
+    const prev = document.getElementById(openId);
+    if(prev) prev.classList.remove('open');
+  }
+  card.classList.toggle('open');
+  openId = card.classList.contains('open') ? id : null;
+}
+
+// Read URL param
+const urlLevel = new URL(window.location).searchParams.get('level');
+if (urlLevel && ['debutant','intermediaire','avance'].includes(urlLevel)) {
+  currentLevel = urlLevel;
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.level === urlLevel);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
